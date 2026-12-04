@@ -18,6 +18,7 @@
 
 .chart-card {
   text-align: left;
+  height: fit-content;
 }
 
 .chart-title {
