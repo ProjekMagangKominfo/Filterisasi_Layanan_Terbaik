@@ -10,20 +10,20 @@ export default function AnalisisOptimalisasi() {
         
         {/* Kolom Kiri: Sering Digunakan */}
         <div className="analisis-card">
-          <h2 className="analisis-title">Layanan yang sering digunakan</h2>
+          <h2 className="analisis-title">Layanan dengan Performa Optimal</h2>
           <div className="analisis-list">
             {dataAnalisis.sering_digunakan.map((item) => (
-              <ServiceItem key={item.id} data={item} />
+              <ServiceItem key={item.id} data={item} tipe="sering" />
             ))}
           </div>
         </div>
 
         {/* Kolom Kanan: Jarang Digunakan */}
         <div className="analisis-card">
-          <h2 className="analisis-title">Layanan yang tidak sering digunakan</h2>
+          <h2 className="analisis-title">Layanan Membutuhkan Optimalisasi</h2>
           <div className="analisis-list">
             {dataAnalisis.jarang_digunakan.map((item) => (
-              <ServiceItem key={item.id} data={item} />
+              <ServiceItem key={item.id} data={item} tipe="jarang" />
             ))}
           </div>
         </div>
@@ -33,14 +33,28 @@ export default function AnalisisOptimalisasi() {
   );
 }
 
-// Komponen Card Kecil
-function ServiceItem({ data }: { data: any }) {
+// Komponen Card Kecil dengan Kotak Saran Optimalisasi
+function ServiceItem({ data, tipe }: { data: any; tipe: 'sering' | 'jarang' }) {
+  const saranDefault =
+    tipe === 'sering'
+      ? 'Jaga stabilitas server dan performa sistem agar layanan tidak down.'
+      : 'Aktifkan kembali layanan serta lakukan evaluasi pemanfaatan.';
+
   return (
     <div className="service-item">
-      <h3 className="service-name">{data.nama}</h3>
-      <p className="service-category">{data.kategori}</p>
-      <div className="service-badge">
-        {data.akses} Akses
+      {/* Bagian Kiri: Nama, Kategori, Jumlah Akses */}
+      <div className="service-info">
+        <h3 className="service-name">{data.nama}</h3>
+        <p className="service-category">{data.kategori}</p>
+        <div className="service-badge">
+          {data.akses} Akses
+        </div>
+      </div>
+
+      {/* Bagian Kanan: Kotak Kecil Saran Optimalisasi */}
+      <div className={`service-saran ${tipe}`}>
+        <span className="saran-label">Saran Optimalisasi</span>
+        <p className="saran-text">{data.saran?.trim() || saranDefault}</p>
       </div>
     </div>
   );
