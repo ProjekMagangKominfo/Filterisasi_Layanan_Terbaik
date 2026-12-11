@@ -11,6 +11,7 @@ import Dashboard from "./pages/Dashboard.tsx";
 import AnalisisOptimalisasi from "./pages/AnalisisOptimalisasi.tsx";
 import LayananTable from "./pages/LayananTable.tsx";
 import Saran_Antisipasi from "./pages/Saran_Antisipasi.tsx";
+import Footer from "./component/Footer.tsx";
 
 interface Layanan {
   id: number;
@@ -202,6 +203,7 @@ export default function App() {
   }
 
   return (
+    <>
     <div className="dashboard">
       <Navbar activeTab={activeTab} setActiveTab={setActiveTab} handleExport={handleExport} />
       
@@ -215,5 +217,7 @@ export default function App() {
 
       {activeTab === "tabel" && (<LayananTable />)}
     </div>
+    <Footer />
+    </>
   );
 }
