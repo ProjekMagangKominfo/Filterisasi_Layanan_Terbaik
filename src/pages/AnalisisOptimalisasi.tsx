@@ -40,11 +40,19 @@ function ServiceItem({ data, tipe }: { data: any; tipe: 'sering' | 'jarang' }) {
       ? 'Jaga stabilitas server dan performa sistem agar layanan tidak down.'
       : 'Aktifkan kembali layanan serta lakukan evaluasi pemanfaatan.';
 
+      // Otomatis hijau untuk 'sering' & merah untuk 'jarang', atau mengikuti properti data.aktif jika diisi
+      const isAktif = typeof data.aktif === 'boolean' ? data.aktif : tipe === 'sering';
+
   return (
     <div className="service-item">
-      {/* Bagian Kiri: Nama, Kategori, Jumlah Akses */}
+      {/* Bagian Kiri: Titik Status, Nama, Kategori, Jumlah Akses */}
       <div className="service-info">
+        <div className="service-header">
+          <span className={`status-dot ${isAktif ? 'aktif' : 'non-aktif'}`}
+           title={isAktif ? 'Layanan Aktif' : 'Layanan Non-Aktif'}/>
+
         <h3 className="service-name">{data.nama}</h3>
+        </div>
         <p className="service-category">{data.kategori}</p>
         <div className="service-badge">
           {data.akses} Akses
