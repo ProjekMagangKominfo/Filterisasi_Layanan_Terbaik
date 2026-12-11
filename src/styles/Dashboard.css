@@ -138,4 +138,18 @@
   .dashboard {
     padding: 16px;
   }
+
+  .dashboard-footer {
+    padding: 24px 20px 0;
+  }
+
+  .dashboard-footer-main {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .dashboard-footer-bottom {
+    flex-direction: column;
+    gap: 4px;
+  }
 }
