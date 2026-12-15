@@ -1,4 +1,5 @@
 import "../styles/Footer.css";
+import Logo from "../assets/Logo-Pemko-Banda-Aceh.jpg";
 
 const Footer = () => {
   return (
@@ -8,6 +9,9 @@ const Footer = () => {
           <span className="dashboard-footer-eyebrow">
             PEMERINTAH KOTA BANDA ACEH
           </span>
+          <div>
+            <img src={Logo} alt="Logo" />
+          </div>
           <h2>Dashboard Layanan Publik</h2>
           <p>
             Informasi terintegrasi untuk mendukung pemantauan dan evaluasi

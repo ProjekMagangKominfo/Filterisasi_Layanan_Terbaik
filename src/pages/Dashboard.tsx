@@ -274,6 +274,127 @@ const Dashboard = ({
             </div>
           </div>
         </div>
+<div className="saw-container">
+  <div className="saw-container">
+  {/* Card 1: Rumus SAW */}
+  <div className="saw-card">
+    <h3>📐 Rumus Perhitungan Metode SAW</h3>
+    <div className="formula-box">
+      <p><strong>✅ Kriteria Keuntungan:</strong></p>
+      <code>rᵢⱼ = xᵢⱼ / Max(xᵢⱼ)</code>
+
+      <p><strong>⚠️ Kriteria Biaya:</strong></p>
+      <code>rᵢⱼ = Min(xᵢⱼ) / xᵢⱼ</code>
+
+      <p><strong>📊 Skor Akhir:</strong></p>
+      <code>Vᵢ = Σ ( wⱼ × rᵢⱼ )</code>
+    </div>
+  </div>
+
+  {/* Card 2: Penjelasan Rumus */}
+  <div className="saw-card">
+    <h3>📖 Penjelasan Rumus</h3>
+    <div className="explanation-box">
+      <div className="explanation-item">
+        <p className="formula-label"><strong>rᵢⱼ = xᵢⱼ / Max(xᵢⱼ)</strong></p>
+        <p className="formula-desc">Nilai asli dibagi nilai tertinggi. Semakin besar nilainya, semakin bagus. Digunakan untuk: keaktifan, jumlah kunjungan, dll.</p>
+      </div>
+
+      <div className="explanation-item">
+        <p className="formula-label"><strong>rᵢⱼ = Min(xᵢⱼ) / xᵢⱼ</strong></p>
+        <p className="formula-desc">Nilai terendah dibagi nilai asli. Semakin kecil nilainya, semakin bagus. Digunakan untuk: waktu tunggu, biaya, dll.</p>
+      </div>
+
+      <div className="explanation-item">
+        <p className="formula-label"><strong>Vᵢ = Σ ( wⱼ × rᵢⱼ )</strong></p>
+        <p className="formula-desc">Hasil kali bobot dengan nilai ternormalisasi dijumlahkan. Hasil tertinggi = layanan terbaik.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+  <div className="saw-card">
+    <h3>🌐 Website yang Diperiksa</h3>
+    <div className="table-wrapper">
+      <table className="link-table">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Layanan</th>
+            <th>OPD</th>
+            <th>Tautan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>SIDADU</td>
+            <td>Dinsos</td>
+            <td><a href="https://sosial.bandaacehkota.go.id/sidadu" target="_blank" className="link-btn">Buka ↗</a></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>BPS Banda Aceh</td>
+            <td>BPS</td>
+            <td><a href="https://bandaacehkota.bps.go.id" target="_blank" className="link-btn">Buka ↗</a></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>CSIRT Banda Aceh</td>
+            <td>Diskominfo</td>
+            <td><a href="https://csirt.bandaacehkota.go.id" target="_blank" className="link-btn">Buka ↗</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+        <h3>📋 Contoh Perhitungan</h3>
+    <div className="table-wrapper">
+      <table className="saw-table">
+        <thead>
+          <tr>
+            <th>Layanan</th>
+            <th>R1</th>
+            <th>R2</th>
+            <th>R3</th>
+            <th>R4</th>
+            <th>R5</th>
+            <th>Skor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>SIDADU</strong></td>
+            <td>1.00</td>
+            <td>0.95</td>
+            <td>1.00</td>
+            <td>0.80</td>
+            <td>1.00</td>
+            <td><strong className="score">0.962</strong></td>
+          </tr>
+          <tr>
+            <td><strong>BPS Banda Aceh</strong></td>
+            <td>0.80</td>
+            <td>1.00</td>
+            <td>0.75</td>
+            <td>1.00</td>
+            <td>0.88</td>
+            <td><strong className="score">0.874</strong></td>
+          </tr>
+          <tr>
+            <td><strong>SIM TAKKAH</strong></td>
+            <td>0.90</td>
+            <td>0.85</td>
+            <td>1.00</td>
+            <td>0.60</td>
+            <td>1.00</td>
+            <td><strong className="score">0.890</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
       </section>
 
       {/* 📊 Tabel Hasil SAW — BARU DITAMBAHKAN */}
