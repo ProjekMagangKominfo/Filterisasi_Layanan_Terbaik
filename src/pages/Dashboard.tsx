@@ -1,6 +1,6 @@
 import { useMemo, createElement, useState, useEffect } from "react";
 import Papa from "papaparse";
-import '../styles/Dashboard.css';
+import "../styles/Dashboard.css";
 import {
   BarChart,
   Bar,
@@ -38,7 +38,8 @@ interface DataSAW {
   SkorAkhirSAW: string;
 }
 
-const sawCsvUrl = new URL("../assets/perhitungan_SAW.csv", import.meta.url).href;
+const sawCsvUrl = new URL("../assets/perhitungan_SAW.csv", import.meta.url)
+  .href;
 
 const PIE_COLORS = [
   "#7C3AED",
@@ -68,8 +69,8 @@ const Dashboard = ({
       try {
         setLoadingSAW(true);
         const response = await fetch(sawCsvUrl);
-        if (!response.ok) throw new Error('File CSV tidak ditemukan');
-        
+        if (!response.ok) throw new Error("File CSV tidak ditemukan");
+
         const csvText = await response.text();
         const parsed = Papa.parse<Record<string, string>>(csvText, {
           header: true,
@@ -79,21 +80,23 @@ const Dashboard = ({
           throw new Error(`CSV tidak valid: ${parsed.errors[0].message}`);
         }
 
-        setDataSAW(parsed.data.map((row) => ({
-          Peringkat: row.Peringkat ?? "",
-          id_layanan: row.id_layanan ?? "",
-          nama_layanan: row.nama_layanan ?? "",
-          opd_pengelola: row.opd_pengelola ?? "",
-          TotalKunjungan: row["Total Kunjungan"] ?? "",
-          R1: row["R1 (Keaktifan)"] ?? "",
-          R2: row["R2 (Skor Kunjungan)"] ?? "",
-          R3: row["R3 (Kelengkapan Info)"] ?? "",
-          R4: row["R4 (Kategori Pengguna)"] ?? "",
-          R5: row["R5 (Platform)"] ?? "",
-          SkorAkhirSAW: row["Skor Akhir SAW"] ?? "",
-        })));
+        setDataSAW(
+          parsed.data.map((row) => ({
+            Peringkat: row.Peringkat ?? "",
+            id_layanan: row.id_layanan ?? "",
+            nama_layanan: row.nama_layanan ?? "",
+            opd_pengelola: row.opd_pengelola ?? "",
+            TotalKunjungan: row["Total Kunjungan"] ?? "",
+            R1: row["R1 (Keaktifan)"] ?? "",
+            R2: row["R2 (Skor Kunjungan)"] ?? "",
+            R3: row["R3 (Kelengkapan Info)"] ?? "",
+            R4: row["R4 (Kategori Pengguna)"] ?? "",
+            R5: row["R5 (Platform)"] ?? "",
+            SkorAkhirSAW: row["Skor Akhir SAW"] ?? "",
+          })),
+        );
       } catch (err) {
-        setErrorSAW(err instanceof Error ? err.message : 'Gagal memuat data');
+        setErrorSAW(err instanceof Error ? err.message : "Gagal memuat data");
       } finally {
         setLoadingSAW(false);
       }
@@ -103,11 +106,14 @@ const Dashboard = ({
   }, []);
 
   const top5 = useMemo(() => {
-    const totalPerLayanan = new Map<number, {
-      nama: string;
-      url: string;
-      jumlahKunjungan: number;
-    }>();
+    const totalPerLayanan = new Map<
+      number,
+      {
+        nama: string;
+        url: string;
+        jumlahKunjungan: number;
+      }
+    >();
 
     kunjungan.forEach((row) => {
       const current = totalPerLayanan.get(row.id_layanan);
@@ -159,14 +165,25 @@ const Dashboard = ({
   function CustomBarTooltip({ active, payload }: CustomBarTooltipProps) {
     if (active && payload && payload.length) {
       const data = payload[0].payload;
-      return createElement("div", { className: "custom-tooltip" },
+      return createElement(
+        "div",
+        { className: "custom-tooltip" },
         createElement("p", { className: "tooltip-label" }, data.fullName),
-        createElement("p", { className: "tooltip-value" }, `${formatNumber(data.akses)} kunjungan`),
-        data.url && createElement("a", {
-          href: data.url,
-          target: "_blank",
-          rel: "noreferrer",
-        }, "Buka layanan"),
+        createElement(
+          "p",
+          { className: "tooltip-value" },
+          `${formatNumber(data.akses)} kunjungan`,
+        ),
+        data.url &&
+          createElement(
+            "a",
+            {
+              href: data.url,
+              target: "_blank",
+              rel: "noreferrer",
+            },
+            "Buka layanan",
+          ),
       );
     }
     return null;
@@ -219,7 +236,9 @@ const Dashboard = ({
 
         {/* Pie Chart - Kategori */}
         <div className="chart-card">
-          <h2 className="chart-title">Jumlah Kunjungan Berdasarkan Kategori Layanan</h2>
+          <h2 className="chart-title">
+            Jumlah Kunjungan Berdasarkan Kategori Layanan
+          </h2>
           <div className="pie-layout">
             <div className="pie-chart-wrap">
               <ResponsiveContainer width="100%" height={260}>
@@ -268,277 +287,382 @@ const Dashboard = ({
                     }}
                   />
                   <span className="legend-name">{item.name}</span>
-                  <span className="legend-value">{formatNumber(item.value)}</span>
+                  <span className="legend-value">
+                    {formatNumber(item.value)}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
         </div>
-<div className="saw-container">
-  <div className="saw-container">
-  {/* Card 1: Rumus SAW */}
-  <div className="saw-card">
-    <h3>📐 Rumus Perhitungan Metode SAW</h3>
-    <div className="formula-box">
-      <p><strong>✅ Kriteria Keuntungan:</strong></p>
-      <code>rᵢⱼ = xᵢⱼ / Max(xᵢⱼ)</code>
-
-      <p><strong>⚠️ Kriteria Biaya:</strong></p>
-      <code>rᵢⱼ = Min(xᵢⱼ) / xᵢⱼ</code>
-
-      <p><strong>📊 Skor Akhir:</strong></p>
-      <code>Vᵢ = Σ ( wⱼ × rᵢⱼ )</code>
-    </div>
-  </div>
-
-  {/* Card 2: Penjelasan Rumus */}
-  <div className="saw-card">
-    <h3>📖 Penjelasan Rumus</h3>
-    <div className="explanation-box">
-      <div className="explanation-item">
-        <p className="formula-label"><strong>rᵢⱼ = xᵢⱼ / Max(xᵢⱼ)</strong></p>
-        <p className="formula-desc">Nilai asli dibagi nilai tertinggi. Semakin besar nilainya, semakin bagus. Digunakan untuk: keaktifan, jumlah kunjungan, dll.</p>
-      </div>
-
-      <div className="explanation-item">
-        <p className="formula-label"><strong>rᵢⱼ = Min(xᵢⱼ) / xᵢⱼ</strong></p>
-        <p className="formula-desc">Nilai terendah dibagi nilai asli. Semakin kecil nilainya, semakin bagus. Digunakan untuk: waktu tunggu, biaya, dll.</p>
-      </div>
-
-      <div className="explanation-item">
-        <p className="formula-label"><strong>Vᵢ = Σ ( wⱼ × rᵢⱼ )</strong></p>
-        <p className="formula-desc">Hasil kali bobot dengan nilai ternormalisasi dijumlahkan. Hasil tertinggi = layanan terbaik.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-</div>
-  <div className="saw-card">
-    <h3>🌐 Website yang Diperiksa</h3>
-    <div className="table-wrapper">
-      <table className="link-table">
-        <thead>
-          <tr>
-            <th>No</th>
-            <th>Nama Layanan</th>
-            <th>OPD</th>
-            <th>Tautan</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>1</td>
-            <td>SIDADU</td>
-            <td>Dinsos</td>
-            <td><a href="https://sosial.bandaacehkota.go.id/sidadu" target="_blank" className="link-btn">Buka ↗</a></td>
-          </tr>
-          <tr>
-            <td>2</td>
-            <td>BPS Banda Aceh</td>
-            <td>BPS</td>
-            <td><a href="https://bandaacehkota.bps.go.id" target="_blank" className="link-btn">Buka ↗</a></td>
-          </tr>
-          <tr>
-            <td>3</td>
-            <td>CSIRT Banda Aceh</td>
-            <td>Diskominfo</td>
-            <td><a href="https://csirt.bandaacehkota.go.id" target="_blank" className="link-btn">Buka ↗</a></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-        <h3>📋 Contoh Perhitungan</h3>
-    <div className="table-wrapper">
-      <table className="saw-table">
-        <thead>
-          <tr>
-            <th>Layanan</th>
-            <th>R1</th>
-            <th>R2</th>
-            <th>R3</th>
-            <th>R4</th>
-            <th>R5</th>
-            <th>Skor</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>SIDADU</strong></td>
-            <td>1.00</td>
-            <td>0.95</td>
-            <td>1.00</td>
-            <td>0.80</td>
-            <td>1.00</td>
-            <td><strong className="score">0.962</strong></td>
-          </tr>
-          <tr>
-            <td><strong>BPS Banda Aceh</strong></td>
-            <td>0.80</td>
-            <td>1.00</td>
-            <td>0.75</td>
-            <td>1.00</td>
-            <td>0.88</td>
-            <td><strong className="score">0.874</strong></td>
-          </tr>
-          <tr>
-            <td><strong>SIM TAKKAH</strong></td>
-            <td>0.90</td>
-            <td>0.85</td>
-            <td>1.00</td>
-            <td>0.60</td>
-            <td>1.00</td>
-            <td><strong className="score">0.890</strong></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
       </section>
+      <section
+        className="saw-container"
+        aria-label="Kriteria dan skala penilaian SAW"
+      >
+        <div className="saw-criteria-card">
+          <h2 className="chart-title">Kriteria Penilaian SAW</h2>
+          <div className="saw-criteria-scroll">
+            <table className="criteria-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Kriteria</th>
+                  <th>Tipe</th>
+                  <th>Bobot</th>
+                  <th>Persentase</th>
+                  <th>Fokus Penilaian</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>C1</td>
+                  <td>Keaktifan Layanan</td>
+                  <td>Benefit</td>
+                  <td>0.30</td>
+                  <td>30%</td>
+                  <td>Ketersediaan akses &amp; stabilitas server</td>
+                </tr>
+                <tr>
+                  <td>C2</td>
+                  <td>Jumlah Kunjungan</td>
+                  <td>Benefit</td>
+                  <td>0.25</td>
+                  <td>25%</td>
+                  <td>Total trafik berdasarkan data historis</td>
+                </tr>
+                <tr>
+                  <td>C3</td>
+                  <td>Kelengkapan Informasi</td>
+                  <td>Benefit</td>
+                  <td>0.20</td>
+                  <td>20%</td>
+                  <td>Kejelasan deskripsi, panduan, &amp; kontak di web</td>
+                </tr>
+                <tr>
+                  <td>C4</td>
+                  <td>Kategori Pengguna</td>
+                  <td>Benefit</td>
+                  <td>0.15</td>
+                  <td>15%</td>
+                  <td>Jangkauan audiens (Publik vs Internal ASN)</td>
+                </tr>
+                <tr>
+                  <td>C5</td>
+                  <td>Platform</td>
+                  <td>Benefit</td>
+                  <td>0.10</td>
+                  <td>10%</td>
+                  <td>Kemudahan akses lintas perangkat (Web vs Mobile)</td>
+                </tr>
+                <tr className="criteria-total">
+                  <td></td>
+                  <td colSpan={2}>Total</td>
+                  <td>1.00</td>
+                  <td>100%</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-      {/* 📊 Tabel Hasil SAW — BARU DITAMBAHKAN */}
-      <section className="table-section">
-        <div className="table-card">
-          <h2 className="chart-title">📋 Hasil Peringkat Penilaian SAW</h2>
-          
-          {loadingSAW && (
-            <div className="table-loading">⏳ Memuat data...</div>
-          )}
-          
-          {errorSAW && (
-            <div className="table-error">
-              ⚠️ {errorSAW}. Pastikan file <code>src/assets/perhitungan_SAW.csv</code> tersedia.
-            </div>
-          )}
-          
-          {!loadingSAW && !errorSAW && (
-            <div className="table-wrapper">
-              <table className="data-table">
+        <div className="saw-scales">
+          <article className="scale-card scale-c1">
+            <h3>
+              <span className="scale-dot" aria-hidden="true" />
+              Skala C1
+            </h3>
+            <div className="scale-table-scroll">
+              <table className="scale-table">
                 <thead>
                   <tr>
-                    <th>No</th>
-                    <th>Peringkat</th>
-                    <th>ID</th>
-                    <th>Nama Layanan</th>
-                    <th>OPD Pengelola</th>
-                    <th>Total Kunjungan</th>
+                    <th>Kode</th>
+                    <th>Kriteria</th>
+                    <th>Nilai</th>
+                    <th>Klasifikasi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>C1</td>
+                    <td>Keaktifan Layanan</td>
+                    <td>5</td>
+                    <td>Website terbuka lancar, server stabil, respon cepat</td>
+                  </tr>
+                  <tr>
+                    <td>C1</td>
+                    <td>Keaktifan Layanan</td>
+                    <td>3</td>
+                    <td>
+                      Terkadang error 502, loading lambat, atau maintenance
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>C1</td>
+                    <td>Keaktifan Layanan</td>
+                    <td>1</td>
+                    <td>Website mati total / domain tidak bisa diakses</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article className="scale-card scale-c2">
+            <h3>
+              <span className="scale-dot" aria-hidden="true" />
+              Skala C2
+            </h3>
+            <div className="scale-table-scroll">
+              <table className="scale-table">
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Kriteria</th>
+                    <th>Nilai</th>
+                    <th>Klasifikasi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>C2</td>
+                    <td>Jumlah Kunjungan</td>
+                    <td>5</td>
+                    <td>50.000 kunjungan</td>
+                  </tr>
+                  <tr>
+                    <td>C2</td>
+                    <td>Jumlah Kunjungan</td>
+                    <td>4</td>
+                    <td>15.001 - 50.000 kunjungan</td>
+                  </tr>
+                  <tr>
+                    <td>C2</td>
+                    <td>Jumlah Kunjungan</td>
+                    <td>3</td>
+                    <td>3.001 - 15.000 kunjungan</td>
+                  </tr>
+                  <tr>
+                    <td>C2</td>
+                    <td>Jumlah Kunjungan</td>
+                    <td>2</td>
+                    <td>500 - 3.000 kunjungan</td>
+                  </tr>
+                  <tr>
+                    <td>C2</td>
+                    <td>Jumlah Kunjungan</td>
+                    <td>1</td>
+                    <td>500 kunjungan</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article className="scale-card scale-c3">
+            <h3>
+              <span className="scale-dot" aria-hidden="true" />
+              Skala C3
+            </h3>
+            <div className="scale-table-scroll">
+              <table className="scale-table">
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Kriteria</th>
+                    <th>Nilai</th>
+                    <th>Klasifikasi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>C3</td>
+                    <td>Kelengkapan Informasi</td>
+                    <td>5</td>
+                    <td>
+                      Ada URL aktif, deskripsi fungsi, panduan/syarat, & kontak
+                      bantuan
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>C3</td>
+                    <td>Kelengkapan Informasi</td>
+                    <td>3</td>
+                    <td>
+                      Hanya ada URL & deskripsi singkat tanpa panduan penggunaan
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>C3</td>
+                    <td>Kelengkapan Informasi</td>
+                    <td>1</td>
+                    <td>
+                      Hanya form login polos / nama layanan tanpa keterangan apa
+                      pun
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article className="scale-card scale-c4">
+            <h3>
+              <span className="scale-dot" aria-hidden="true" />
+              Skala C4
+            </h3>
+            <div className="scale-table-scroll">
+              <table className="scale-table">
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Kriteria</th>
+                    <th>Nilai</th>
+                    <th>Klasifikasi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>C4</td>
+                    <td>Kategori Pengguna</td>
+                    <td>5</td>
+                    <td>
+                      Terbuka untuk masyarakat umum tanpa status kepegawaian
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>C4</td>
+                    <td>Kategori Pengguna</td>
+                    <td>3</td>
+                    <td>
+                      Khusus pihak eksternal tertentu (vendor, pengusaha,
+                      pelamar)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>C4</td>
+                    <td>Kategori Pengguna</td>
+                    <td>1</td>
+                    <td>
+                      Sistem tertutup khusus pegawai / staf instansi pemerintah
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article className="scale-card scale-c5">
+            <h3>
+              <span className="scale-dot" aria-hidden="true" />
+              Skala C5
+            </h3>
+            <div className="scale-table-scroll">
+              <table className="scale-table">
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Kriteria</th>
+                    <th>Nilai</th>
+                    <th>Klasifikasi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>C5</td>
+                    <td>Platform</td>
+                    <td>5</td>
+                    <td>
+                      Bisa dibuka langsung lewat browser PC & HP tanpa install
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>C5</td>
+                    <td>Platform</td>
+                    <td>3</td>
+                    <td>Wajib unduh aplikasi di PlayStore / AppStore</td>
+                  </tr>
+                  <tr>
+                    <td>C5</td>
+                    <td>Platform</td>
+                    <td>1</td>
+                    <td>Hanya berjalan di komputer khusus kantor dinas</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article className="scale-card scale-c6">
+            <h3>
+              Contoh perhitungan SAW untuk 3 layanan acak
+            </h3>
+            <div className="scale-table-scroll">
+              <table className="scale-table-saw">
+                <thead>
+                  <tr>
+                    <th>Layanan</th>
                     <th>R1</th>
                     <th>R2</th>
                     <th>R3</th>
                     <th>R4</th>
                     <th>R5</th>
-                    <th>Skor Akhir SAW</th>
+                    <th>Skor</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {dataSAW.length === 0 ? (
-                    <tr>
-                      <td colSpan={12} style={{ textAlign: 'center', padding: '20px' }}>
-                        Belum ada data
-                      </td>
-                    </tr>
-                  ) : (
-                    dataSAW.map((row, index) => (
-                      <tr key={index}>
-                        <td className="text-center">{index + 1}</td>
-                        <td className="peringkat-cell">{row.Peringkat}</td>
-                        <td>{row.id_layanan}</td>
-                        <td className="nama-col">{row.nama_layanan}</td>
-                        <td>{row.opd_pengelola}</td>
-                        <td>{row.TotalKunjungan}</td>
-                        <td className="text-center">{row.R1}</td>
-                        <td className="text-center">{row.R2}</td>
-                        <td className="text-center">{row.R3}</td>
-                        <td className="text-center">{row.R4}</td>
-                        <td className="text-center">{row.R5}</td>
-                        <td className="skor-cell">{row.SkorAkhirSAW}</td>
-                      </tr>
-                    ))
-                  )}
+                  <tr>
+                    <td>
+                      <a href="https://disdukcapil.bandaacehkota.go.id/" target="_blank" rel="noopener noreferrer">
+                        KTP Elektronik
+                      </a>
+                    </td>
+                    <td>0.2</td>
+                    <td>0.2</td>
+                    <td>0.6</td>
+                    <td>1.00</td>
+                    <td>1.00</td>
+                    <td>
+                      <strong className="score">0.48</strong>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <a href="https://layanan.bandaacehkota.go.id" target="_blank" rel="noopener noreferrer">
+                        Layanan Banda Aceh
+                      </a>
+                    </td>
+                    <td>0.3</td>
+                    <td>0.15</td>
+                    <td>0.2</td>
+                    <td>0.15</td>
+                    <td>0.1</td>
+                    <td>
+                      <strong className="score">0.9</strong>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <a href="https://sinergi.bandaacehkota.go.id/" target="_blank" rel="noopener noreferrer">
+                        Aplikasi Sinergi
+                      </a>
+                    </td>
+                    <td>0.3</td>
+                    <td>0.1</td>
+                    <td>0.2</td>
+                    <td>0.15</td>
+                    <td>0.1</td>
+                    <td>
+                      <strong className="score">0.85</strong>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
-          )}
+          </article>
         </div>
       </section>
-
-      <style>{`
-        .table-section {
-          margin-top: 32px;
-          width: 100%;
-          display: none;
-        }
-        .table-card {
-          background: #ffffff;
-          border-radius: 12px;
-          padding: 24px;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-          border: 1px solid #e5e7eb;
-        }
-        .table-wrapper {
-          overflow-x: auto;
-          margin-top: 16px;
-          border-radius: 8px;
-          border: 1px solid #e5e7eb;
-        }
-        .data-table {
-          width: 100%;
-          border-collapse: collapse;
-          font-size: 13px;
-          min-width: 1200px;
-        }
-        .data-table th {
-          background: #f8fafc;
-          padding: 12px 8px;
-          text-align: left;
-          font-weight: 600;
-          color: #1f2937;
-          border-bottom: 2px solid #e5e7eb;
-          white-space: nowrap;
-        }
-        .data-table td {
-          padding: 10px 8px;
-          border-bottom: 1px solid #f3f4f6;
-          color: #374151;
-        }
-        .data-table tbody tr:hover {
-          background: #f9fafb;
-        }
-        .peringkat-cell {
-          font-weight: 600;
-          color: #4f46e5;
-          text-align: center;
-          white-space: nowrap;
-        }
-        .nama-col {
-          max-width: 200px;
-        }
-        .skor-cell {
-          font-weight: 600;
-          color: #059669;
-          white-space: nowrap;
-        }
-        .text-center {
-          text-align: center;
-        }
-        .table-loading, .table-error {
-          padding: 30px;
-          text-align: center;
-          font-size: 15px;
-        }
-        .table-error {
-          color: #dc2626;
-          background: #fef2f2;
-          border-radius: 6px;
-        }
-        code {
-          background: #f3f4f6;
-          padding: 2px 6px;
-          border-radius: 4px;
-          font-size: 12px;
-        }
-      `}</style>
     </>
   );
 };
