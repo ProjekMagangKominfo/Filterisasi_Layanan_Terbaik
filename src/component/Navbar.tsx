@@ -1,16 +1,44 @@
+import { useState, useEffect, useRef } from 'react';
 import '../styles/Navbar.css';
 
 const Navbar = ({
   activeTab,
   setActiveTab,
-  handleExport,
 }: {
   activeTab: string;
   setActiveTab: (tab: string) => void;
-  handleExport: () => void;
+  handleExport?: () => void;
 }) => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+
+  const handleSelectTab = (tab: string) => {
+    setActiveTab(tab);
+    setIsMenuOpen(false);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (
+        isMenuOpen &&
+        headerRef.current &&
+        !headerRef.current.contains(event.target as Node)
+      ) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
+  }, [isMenuOpen]);
+
   return (
-    <header className="dashboard-header">
+    <header className="dashboard-header" ref={headerRef}>
       <div className="logo-area">
         <div className="logo-icon">
           <img
@@ -25,46 +53,73 @@ const Navbar = ({
         </div>
       </div>
 
-      <nav className="nav-tabs">
+      <button
+        type="button"
+        className="hamburger-btn"
+        onClick={() => setIsMenuOpen((prev) => !prev)}
+        aria-label="Toggle Menu"
+        aria-expanded={isMenuOpen}
+      >
+        {isMenuOpen ? (
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        ) : (
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          >
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        )}
+      </button>
+
+      <nav className={`nav-tabs ${isMenuOpen ? 'open' : ''}`}>
         <button
-          className={`nav-tab ${activeTab === "grafik" ? "active" : ""}`}
-          onClick={() => setActiveTab("grafik")}
+          type="button"
+          className={`nav-tab ${activeTab === 'grafik' ? 'active' : ''}`}
+          onClick={() => handleSelectTab('grafik')}
         >
           Grafik Layanan
         </button>
         <button
-          className={`nav-tab ${activeTab === "saran" ? "active" : ""}`}
-          onClick={() => setActiveTab("saran")}
+          type="button"
+          className={`nav-tab ${activeTab === 'saran' ? 'active' : ''}`}
+          onClick={() => handleSelectTab('saran')}
         >
           Saran & Antisipasi
         </button>
         <button
-          className={`nav-tab ${activeTab === "analisis" ? "active" : ""}`}
-          onClick={() => setActiveTab("analisis")}
+          type="button"
+          className={`nav-tab ${activeTab === 'analisis' ? 'active' : ''}`}
+          onClick={() => handleSelectTab('analisis')}
         >
           Analisis Optimalisasi
         </button>
         <button
-          className={`nav-tab ${activeTab === "tabel" ? "active" : ""}`}
-          onClick={() => setActiveTab("tabel")}
+          type="button"
+          className={`nav-tab ${activeTab === 'tabel' ? 'active' : ''}`}
+          onClick={() => handleSelectTab('tabel')}
         >
           Tabel Layanan
         </button>
       </nav>
-
-      <button className="btn-export" onClick={handleExport}>
-        EXPORT EXCEL
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
-        </svg>
-      </button>
     </header>
   );
 };
