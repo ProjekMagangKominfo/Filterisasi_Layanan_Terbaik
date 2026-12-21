@@ -106,39 +106,30 @@ const Dashboard = ({
   }, []);
 
   const top5 = useMemo(() => {
-    const totalPerLayanan = new Map<
-      number,
-      {
-        nama: string;
-        url: string;
-        jumlahKunjungan: number;
-      }
-    >();
-
-    kunjungan.forEach((row) => {
-      const current = totalPerLayanan.get(row.id_layanan);
-      totalPerLayanan.set(row.id_layanan, {
-        nama: row.nama_layanan,
-        url: row.url,
-        jumlahKunjungan: (current?.jumlahKunjungan || 0) + row.jumlah_kunjungan,
-      });
-    });
-
-    return [...totalPerLayanan.entries()]
-      .filter(([, layanan]) => layanan.jumlahKunjungan > 0)
-      .sort(([, a], [, b]) => b.jumlahKunjungan - a.jumlahKunjungan)
-      .slice(0, 5)
-      .map(([id, layanan]) => ({
-        name:
-          layanan.nama.length > 10
-            ? layanan.nama.slice(0, 10) + "…"
-            : layanan.nama,
-        fullName: layanan.nama,
-        url: layanan.url,
-        id,
-        akses: layanan.jumlahKunjungan,
+    return dataSAW
+      .map((row) => ({
+        rank: Number(row.Peringkat),
+        fullName: row.nama_layanan.trim(),
+        score: Number(row.SkorAkhirSAW),
+      }))
+      .filter(
+        (layanan) =>
+          Number.isInteger(layanan.rank) &&
+          layanan.rank >= 1 &&
+          layanan.rank <= 5 &&
+          layanan.fullName.length > 0 &&
+          Number.isFinite(layanan.score),
+      )
+      .sort((a, b) => a.rank - b.rank)
+      .map((layanan) => ({
+        name: `#${layanan.rank} ${
+          layanan.fullName.length > 10
+            ? layanan.fullName.slice(0, 10) + "…"
+            : layanan.fullName
+        }`,
+        ...layanan,
       }));
-  }, [kunjungan]);
+  }, [dataSAW]);
 
   // Data pie chart per kategori
   const kategoriData = useMemo(() => {
@@ -159,7 +150,9 @@ const Dashboard = ({
 
   interface CustomBarTooltipProps {
     active?: boolean;
-    payload?: { payload: { fullName: string; url: string; akses: number } }[];
+    payload?: {
+      payload: { fullName: string; rank: number; score: number };
+    }[];
   }
 
   function CustomBarTooltip({ active, payload }: CustomBarTooltipProps) {
@@ -172,18 +165,8 @@ const Dashboard = ({
         createElement(
           "p",
           { className: "tooltip-value" },
-          `${formatNumber(data.akses)} kunjungan`,
+          `Peringkat ${data.rank} · Skor SAW ${data.score.toFixed(3)}`,
         ),
-        data.url &&
-          createElement(
-            "a",
-            {
-              href: data.url,
-              target: "_blank",
-              rel: "noreferrer",
-            },
-            "Buka layanan",
-          ),
       );
     }
     return null;
@@ -194,43 +177,58 @@ const Dashboard = ({
       <section className="charts-row">
         {/* Bar Chart - Top 5 */}
         <div className="chart-card">
-          <h2 className="chart-title">5 Layanan Dengan Kunjungan Terbanyak</h2>
+          <h2 className="chart-title">Top 5 layanan Terbaik</h2>
           <div className="chart-container">
-            <ResponsiveContainer width="100%" height={280}>
-              <BarChart
-                data={top5}
-                margin={{ top: 2.5, right: 2.5, left: 0, bottom: 10 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="#808385"
-                />
-                <XAxis
-                  dataKey="name"
-                  tick={{ fontSize: 12, fill: "#6B7280" }}
-                  axisLine={true}
-                  tickLine={false}
-                  interval={0}
-                />
-                <YAxis
-                  tick={{ fontSize: 12, fill: "#6B7280" }}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : v)}
-                />
-                <Tooltip
-                  content={<CustomBarTooltip />}
-                  cursor={{ fill: "rgba(58, 142, 237, 0.08)" }}
-                />
-                <Bar
-                  dataKey="akses"
-                  fill="#4e91f9"
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={56}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            {loadingSAW ? (
+              <div className="chart-status" role="status">
+                Memuat data peringkat...
+              </div>
+            ) : errorSAW ? (
+              <div className="chart-status chart-status-error" role="alert">
+                Gagal memuat data SAW: {errorSAW}
+              </div>
+            ) : top5.length === 0 ? (
+              <div className="chart-status" role="status">
+                Data peringkat 1–5 belum tersedia.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={280}>
+                <BarChart
+                  data={top5}
+                  margin={{ top: 2.5, right: 2.5, left: 0, bottom: 10 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="#808385"
+                  />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 12, fill: "#6B7280" }}
+                    axisLine={true}
+                    tickLine={false}
+                    interval={0}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 12, fill: "#6B7280" }}
+                    axisLine={false}
+                    tickLine={false}
+                    domain={[0, 1]}
+                    tickFormatter={(value) => Number(value).toFixed(1)}
+                  />
+                  <Tooltip
+                    content={<CustomBarTooltip />}
+                    cursor={{ fill: "rgba(58, 142, 237, 0.08)" }}
+                  />
+                  <Bar
+                    dataKey="score"
+                    fill="#4e91f9"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={56}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </div>
 

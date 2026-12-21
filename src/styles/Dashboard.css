@@ -53,6 +53,21 @@
   padding: 25px 20px 0 0;
 }
 
+.chart-status {
+  display: flex;
+  min-height: 280px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  color: #64748b;
+  font-size: 14px;
+  text-align: center;
+}
+
+.chart-status-error {
+  color: #b91c1c;
+}
+
 /* Pie Layout */
 .pie-layout {
   display: flex;
@@ -139,7 +154,7 @@
 .saw-criteria-card {
   background: #f2f6ff;
   border: 1px solid #9a9a9a;
-  border-radius: 12px;
+  border-radius: 5px;
   padding: 20px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
@@ -187,7 +202,7 @@
   flex: 1 1;
   background: #f2f6ff;
   border: 1px solid #9a9a9a;
-  border-radius: 14px;
+  border-radius: 5px;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
 }
 
