@@ -111,24 +111,32 @@ export default function Saran_Antisipasi() {
         </div>
         <div className="grafik-card">
         <div className="chart-card">
-          <h3 className="chart-title">📊 Status Layanan</h3>
+          <h3 className="chart-title">
+            👥 Persentase Non-Aktif per Kategori
+          </h3>
           <ResponsiveContainer width="100%" height={240}>
-            <BarChart
-              data={statusData}
-              layout="vertical"
-              margin={{ top: 8, right: 28, left: 8, bottom: 8 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#6b7280" />
-              <XAxis type="number" />
-              <YAxis type="category" dataKey="name" width={88} />
-              <Tooltip />
-              <Bar dataKey="jumlah" name="Jumlah layanan" radius={[0, 8, 8, 0]} barSize={50}>
-                <Cell fill="#4e91f9" />
-                <Cell fill="#3a6ebd" />
-                <LabelList dataKey="jumlah" position="right" />
-              </Bar>
-            </BarChart>
+            <PieChart>
+              <Pie
+                data={[
+                  { name: "Masyarakat", value: 43 },
+                  { name: "ASN", value: 29 },
+                ]}
+                cx="50%"
+                cy="50%"
+                innerRadius={65}
+                outerRadius={95}
+                dataKey="value"
+              >
+                <Cell fill={COLORS.masyarakat} />
+                <Cell fill={COLORS.asn} />
+              </Pie>
+              <Tooltip formatter={(value) => `${value}% Non-Aktif`} />
+              <Legend />
+            </PieChart>
           </ResponsiveContainer>
+          <p className="chart-note">
+            ⚠️ Layanan masyarakat lebih sering tidak aktif
+          </p>
         </div>
         <div className="chart-card">
           <h3 className="chart-title">
@@ -185,32 +193,29 @@ export default function Saran_Antisipasi() {
       </div>
       <div className="donut-grid">
         <div className="chart-card donut-card">
-          <h3 className="chart-title">
-            👥 Persentase Non-Aktif per Kategori
-          </h3>
+          <h3 className="chart-title">📊 Status Layanan</h3>
           <ResponsiveContainer width="100%" height={240}>
-            <PieChart>
-              <Pie
-                data={[
-                  { name: "Masyarakat", value: 43 },
-                  { name: "ASN", value: 29 },
-                ]}
-                cx="50%"
-                cy="50%"
-                innerRadius={65}
-                outerRadius={95}
-                dataKey="value"
+            <BarChart
+              data={statusData}
+              layout="vertical"
+              margin={{ top: 8, right: 28, left: 8, bottom: 8 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#6b7280" />
+              <XAxis type="number" />
+              <YAxis type="category" dataKey="name" width={88} />
+              <Tooltip />
+              <Bar
+                dataKey="jumlah"
+                name="Jumlah layanan"
+                radius={[0, 8, 8, 0]}
+                barSize={50}
               >
-                <Cell fill={COLORS.masyarakat} />
-                <Cell fill={COLORS.asn} />
-              </Pie>
-              <Tooltip formatter={(value) => `${value}% Non-Aktif`} />
-              <Legend />
-            </PieChart>
+                <Cell fill="#4e91f9" />
+                <Cell fill="#3a6ebd" />
+                <LabelList dataKey="jumlah" position="right" />
+              </Bar>
+            </BarChart>
           </ResponsiveContainer>
-          <p className="chart-note">
-            ⚠️ Layanan masyarakat lebih sering tidak aktif
-          </p>
         </div>
 
         <div className="chart-card donut-card">
@@ -229,7 +234,7 @@ export default function Saran_Antisipasi() {
               >
                 <Cell fill="#6366F1" />
                 <Cell fill="#A5B4FC" />
-                <Cell fill="#E0E7FF" />
+                <Cell fill="#2d3c6f" />
               </Pie>
               <Tooltip
                 formatter={(value) => `${value}% dari total kunjungan`}
@@ -239,15 +244,15 @@ export default function Saran_Antisipasi() {
           </ResponsiveContainer>
           <div className="visit-details">
             <p>
-              📉 <strong>4 layanan turun &gt; 20%:</strong> Spina-kes, SP4N
+              <strong>4 layanan turun &gt; 20%:</strong> Spina-kes, SP4N
               Lapor, SIMTEBANG, SIPD
             </p>
             <p>
-              💡 <strong>5 layanan teratas = 26% kunjungan</strong> — ini yang
+              <strong>5 layanan teratas = 26% kunjungan</strong> — ini yang
               paling penting, jaga tetap aktif!
             </p>
             <p>
-              🔍 <strong>20 layanan terbawah = hanya 1%</strong> — perlu
+              <strong>20 layanan terbawah = hanya 1%</strong> — perlu
               evaluasi: masih diperlukan atau kurang dikenal?
             </p>
           </div>
