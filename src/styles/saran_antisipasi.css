@@ -84,14 +84,14 @@
 .chart-card {
   min-height: 320px;
   padding: 20px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #fff;
+  border: 1px solid #9a9a9a;
+  border-radius: 5px;
+  background: #f2f6ff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .donut-card {
-  padding: 24px;
+padding:24px 50px; 
 }
 
 .chart-title {

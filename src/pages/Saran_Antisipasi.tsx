@@ -234,7 +234,7 @@ export default function Saran_Antisipasi() {
               >
                 <Cell fill="#6366F1" />
                 <Cell fill="#A5B4FC" />
-                <Cell fill="#E0E7FF" />
+                <Cell fill="#2d3c6f" />
               </Pie>
               <Tooltip
                 formatter={(value) => `${value}% dari total kunjungan`}
@@ -244,15 +244,15 @@ export default function Saran_Antisipasi() {
           </ResponsiveContainer>
           <div className="visit-details">
             <p>
-              📉 <strong>4 layanan turun &gt; 20%:</strong> Spina-kes, SP4N
+              <strong>4 layanan turun &gt; 20%:</strong> Spina-kes, SP4N
               Lapor, SIMTEBANG, SIPD
             </p>
             <p>
-              💡 <strong>5 layanan teratas = 26% kunjungan</strong> — ini yang
+              <strong>5 layanan teratas = 26% kunjungan</strong> — ini yang
               paling penting, jaga tetap aktif!
             </p>
             <p>
-              🔍 <strong>20 layanan terbawah = hanya 1%</strong> — perlu
+              <strong>20 layanan terbawah = hanya 1%</strong> — perlu
               evaluasi: masih diperlukan atau kurang dikenal?
             </p>
           </div>
