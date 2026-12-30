@@ -54,7 +54,7 @@ export default function Saran_Antisipasi() {
   return (
     <div className="tes-page">
       <h1 className="tes-page-title">
-        Rekomendasi Tindakan Pemerintahan Berdasarkan Keadaan Saat Ini
+        Rekapitulasi Kondisi Layanan Berdasarkan Data
       </h1>
 
       <div className="dashboard-grid">
