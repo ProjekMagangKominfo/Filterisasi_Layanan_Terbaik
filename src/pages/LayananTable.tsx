@@ -1,777 +1,481 @@
 import { useState, useMemo } from 'react';
+import { INITIAL_DATA, type LayananItem } from '../data/layananData';
 
-export interface LayananItem {
-  id: number;
-  rank: number;
-  code: string;
-  nama: string;
-  verificationId: string;
-  kategori: string;
-  filterKategori: string;
-  wilayah: string;
-  status: 'aktif' | 'tidak aktif';
-  isVerified?: boolean;
-  iconType: 'hospital' | 'school' | 'star' | 'gov' | 'water' | 'shield' | 'social';
-}
-
-const INITIAL_DATA: LayananItem[] = [
-  // Page 1 (Ranks 1 - 8) - Exact Match with Reference
-  {
-    id: 1,
-    rank: 1,
-    code: 'PHB',
-    nama: 'Puskesmas Medan Baru',
-    verificationId: 'MBN 0912',
-    kategori: 'Kesehatan',
-    filterKategori: 'Kesehatan',
-    wilayah: 'Medan Baru',
-    status: 'aktif',
-    isVerified: true,
-    iconType: 'hospital',
-  },
-  {
-    id: 2,
-    rank: 2,
-    code: 'SMP1',
-    nama: 'SMP Negeri 1 Medan',
-    verificationId: 'EDU 1044',
-    kategori: 'Pendidikan',
-    filterKategori: 'Pendidikan',
-    wilayah: 'Medan Petissh',
-    status: 'aktif',
-    isVerified: true,
-    iconType: 'school',
-  },
-  {
-    id: 3,
-    rank: 3,
-    code: 'SKP',
-    nama: 'Kantor Kelurahan Padang Bulan',
-    verificationId: 'ADM 2014',
-    kategori: 'Administrasi',
-    filterKategori: 'Kependudukan',
-    wilayah: 'Medan Baru',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'star',
-  },
-  {
-    id: 4,
-    rank: 4,
-    code: 'SNC',
-    nama: 'Samsat Medan Kota',
-    verificationId: 'ADM 7731',
-    kategori: 'Administrasi & Pajak',
-    filterKategori: 'Ekonomi & Usaha',
-    wilayah: 'Medan Kota',
-    status: 'tidak aktif',
-    isVerified: false,
-    iconType: 'gov',
-  },
-  {
-    id: 5,
-    rank: 5,
-    code: 'PDAM',
-    nama: 'Unit Pelayanan PDAM Tirtanadi',
-    verificationId: 'UTL ULS2',
-    kategori: 'Air & Listrik',
-    filterKategori: 'Infrastruktur',
-    wilayah: 'Medan Amplas',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'water',
-  },
-  {
-    id: 6,
-    rank: 6,
-    code: 'RSUD',
-    nama: 'RSUD Dr. Pirngadi',
-    verificationId: 'MED-0012',
-    kategori: 'Kesehatan',
-    filterKategori: 'Kesehatan',
-    wilayah: 'Medan Timur',
-    status: 'tidak aktif',
-    isVerified: false,
-    iconType: 'hospital',
-  },
-  {
-    id: 7,
-    rank: 7,
-    code: 'DIS',
-    nama: 'Disdukcapil Kota Medan',
-    verificationId: 'ADM 0110',
-    kategori: 'Administrasi',
-    filterKategori: 'Kependudukan',
-    wilayah: 'Medan Petisah',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'gov',
-  },
-  {
-    id: 8,
-    rank: 8,
-    code: 'SONS',
-    nama: 'SDN 060800 Medan',
-    verificationId: 'EDU 0881',
-    kategori: 'Pendidikan',
-    filterKategori: 'Pendidikan',
-    wilayah: 'Medan Helvetia',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'school',
-  },
-
-  // Page 2 (Ranks 9 - 16)
-  {
-    id: 9,
-    rank: 9,
-    code: 'DSOS',
-    nama: 'Dinas Sosial Kota Medan',
-    verificationId: 'SOS 3321',
-    kategori: 'Bantuan Sosial',
-    filterKategori: 'Bantuan Sosial',
-    wilayah: 'Medan Barat',
-    status: 'aktif',
-    isVerified: true,
-    iconType: 'social',
-  },
-  {
-    id: 10,
-    rank: 10,
-    code: 'POL',
-    nama: 'Satlantas Polrestabes Medan',
-    verificationId: 'SEC 1029',
-    kategori: 'Keamanan',
-    filterKategori: 'Keamanan',
-    wilayah: 'Medan Baru',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'shield',
-  },
-  {
-    id: 11,
-    rank: 11,
-    code: 'PKH',
-    nama: 'Pusat Penyaluran PKH Medan Area',
-    verificationId: 'SOS 4410',
-    kategori: 'Bantuan Sosial',
-    filterKategori: 'Bantuan Sosial',
-    wilayah: 'Medan Area',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'social',
-  },
-  {
-    id: 12,
-    rank: 12,
-    code: 'DAM',
-    nama: 'Dinas Pemadam Kebakaran Medan',
-    verificationId: 'DAM 0119',
-    kategori: 'Keamanan',
-    filterKategori: 'Keamanan',
-    wilayah: 'Medan Kota',
-    status: 'aktif',
-    isVerified: true,
-    iconType: 'shield',
-  },
-  {
-    id: 13,
-    rank: 13,
-    code: 'UMKM',
-    nama: 'Pusat Layanan Usaha Terpadu (PLUT) UMKM',
-    verificationId: 'EKO 2024',
-    kategori: 'Ekonomi & Usaha',
-    filterKategori: 'Ekonomi & Usaha',
-    wilayah: 'Medan Johor',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'gov',
-  },
-  {
-    id: 14,
-    rank: 14,
-    code: 'BMAR',
-    nama: 'Dinas Sumber Daya Air & Bina Marga',
-    verificationId: 'INF 5590',
-    kategori: 'Infrastruktur',
-    filterKategori: 'Infrastruktur',
-    wilayah: 'Medan Amplas',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'water',
-  },
-  {
-    id: 15,
-    rank: 15,
-    code: 'KEC',
-    nama: 'Kantor Camat Medan Denai',
-    verificationId: 'ADM 0982',
-    kategori: 'Administrasi',
-    filterKategori: 'Kependudukan',
-    wilayah: 'Medan Denai',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'star',
-  },
-  {
-    id: 16,
-    rank: 16,
-    code: 'KTR',
-    nama: 'Puskesmas Medan Sunggal',
-    verificationId: 'MED 0441',
-    kategori: 'Kesehatan',
-    filterKategori: 'Kesehatan',
-    wilayah: 'Medan Sunggal',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'hospital',
-  },
-
-  // Page 3 (Ranks 17 - 24)
-  {
-    id: 17,
-    rank: 17,
-    code: 'BPJS',
-    nama: 'Kantor Cabang BPJS Kesehatan Medan',
-    verificationId: 'KES 8821',
-    kategori: 'Kesehatan',
-    filterKategori: 'Kesehatan',
-    wilayah: 'Medan Barat',
-    status: 'aktif',
-    isVerified: true,
-    iconType: 'hospital',
-  },
-  {
-    id: 18,
-    rank: 18,
-    code: 'DLH',
-    nama: 'Dinas Lingkungan Hidup Kota Medan',
-    verificationId: 'LHK 7712',
-    kategori: 'Infrastruktur',
-    filterKategori: 'Infrastruktur',
-    wilayah: 'Medan Amplas',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'water',
-  },
-  {
-    id: 19,
-    rank: 19,
-    code: 'SMKN',
-    nama: 'SMK Negeri 1 Medan',
-    verificationId: 'EDU 0112',
-    kategori: 'Pendidikan',
-    filterKategori: 'Pendidikan',
-    wilayah: 'Medan Kota',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'school',
-  },
-  {
-    id: 20,
-    rank: 20,
-    code: 'BPN',
-    nama: 'Kantor Pertanahan Kota Medan',
-    verificationId: 'ATR 4432',
-    kategori: 'Administrasi',
-    filterKategori: 'Kependudukan',
-    wilayah: 'Medan Petisah',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'gov',
-  },
-  {
-    id: 21,
-    rank: 21,
-    code: 'RSMM',
-    nama: 'RSU Martha Friska Multatuli',
-    verificationId: 'MED 9901',
-    kategori: 'Kesehatan',
-    filterKategori: 'Kesehatan',
-    wilayah: 'Medan Maimun',
-    status: 'tidak aktif',
-    isVerified: false,
-    iconType: 'hospital',
-  },
-  {
-    id: 22,
-    rank: 22,
-    code: 'STPL',
-    nama: 'Satpol PP Kota Medan',
-    verificationId: 'POL 0211',
-    kategori: 'Keamanan',
-    filterKategori: 'Keamanan',
-    wilayah: 'Medan Petisah',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'shield',
-  },
-  {
-    id: 23,
-    rank: 23,
-    code: 'PDPS',
-    nama: 'PD Pasar Kota Medan',
-    verificationId: 'EKO 3314',
-    kategori: 'Ekonomi & Usaha',
-    filterKategori: 'Ekonomi & Usaha',
-    wilayah: 'Medan Kota',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'gov',
-  },
-  {
-    id: 24,
-    rank: 24,
-    code: 'BLT',
-    nama: 'Sentra Penyaluran Bansos BLT',
-    verificationId: 'SOS 5567',
-    kategori: 'Bantuan Sosial',
-    filterKategori: 'Bantuan Sosial',
-    wilayah: 'Medan Tembung',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'social',
-  },
-
-  // Page 25 (Ranks 241 - 248)
-  {
-    id: 241,
-    rank: 241,
-    code: 'KTR',
-    nama: 'Balai Pengujian Mutu Hasil Perikanan',
-    verificationId: 'EKO 9081',
-    kategori: 'Ekonomi & Usaha',
-    filterKategori: 'Ekonomi & Usaha',
-    wilayah: 'Medan Belawan',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'gov',
-  },
-  {
-    id: 242,
-    rank: 242,
-    code: 'PKM',
-    nama: 'Puskesmas Belawan',
-    verificationId: 'MED 8831',
-    kategori: 'Kesehatan',
-    filterKategori: 'Kesehatan',
-    wilayah: 'Medan Belawan',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'hospital',
-  },
-  {
-    id: 243,
-    rank: 243,
-    code: 'SDN',
-    nama: 'SDN 064023 Medan',
-    verificationId: 'EDU 7719',
-    kategori: 'Pendidikan',
-    filterKategori: 'Pendidikan',
-    wilayah: 'Medan Tuntungan',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'school',
-  },
-  {
-    id: 244,
-    rank: 244,
-    code: 'KEC',
-    nama: 'Kantor Camat Medan Labuhan',
-    verificationId: 'ADM 6612',
-    kategori: 'Administrasi',
-    filterKategori: 'Kependudukan',
-    wilayah: 'Medan Labuhan',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'star',
-  },
-  {
-    id: 245,
-    rank: 245,
-    code: 'POS',
-    nama: 'Pos Pemadam Kebakaran Medan Deli',
-    verificationId: 'DAM 5519',
-    kategori: 'Keamanan',
-    filterKategori: 'Keamanan',
-    wilayah: 'Medan Deli',
-    status: 'aktif',
-    isVerified: true,
-    iconType: 'shield',
-  },
-  {
-    id: 246,
-    rank: 246,
-    code: 'TRN',
-    nama: 'Terminal Terpadu Amplas',
-    verificationId: 'INF 4431',
-    kategori: 'Infrastruktur',
-    filterKategori: 'Infrastruktur',
-    wilayah: 'Medan Amplas',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'water',
-  },
-  {
-    id: 247,
-    rank: 247,
-    code: 'KTR',
-    nama: 'Sentra Bantuan UMKM Medan Timur',
-    verificationId: 'EKO 3320',
-    kategori: 'Ekonomi & Usaha',
-    filterKategori: 'Ekonomi & Usaha',
-    wilayah: 'Medan Timur',
-    status: 'tidak aktif',
-    isVerified: false,
-    iconType: 'gov',
-  },
-  {
-    id: 248,
-    rank: 248,
-    code: 'KEC',
-    nama: 'Kantor Lurah Belawan I',
-    verificationId: 'ADM 1190',
-    kategori: 'Administrasi',
-    filterKategori: 'Kependudukan',
-    wilayah: 'Medan Belawan',
-    status: 'aktif',
-    isVerified: false,
-    iconType: 'star',
-  },
-];
-
-const CATEGORIES = [
-  'Ranking Terbaik',
-  'Kependudukan',
-  'Kesehatan',
-  'Pendidikan',
-  'Bantuan Sosial',
-  'Keamanan',
-  'Ekonomi & Usaha',
-  'Infrastruktur',
-] as const;
-
-function CategoryIcon({ type }: { type: LayananItem['iconType'] }) {
-  switch (type) {
-    case 'hospital':
-      return (
-        <span className="text-base leading-none select-none" role="img" aria-label="Kesehatan">
-          🏥
-        </span>
-      );
-    case 'school':
-      return (
-        <span className="text-base leading-none select-none" role="img" aria-label="Pendidikan">
-          🎓
-        </span>
-      );
-    case 'star':
-      return (
-        <span className="text-sm text-gray-700 leading-none select-none" role="img" aria-label="Bintang">
-          ★
-        </span>
-      );
-    case 'gov':
-      return (
-        <span className="text-base leading-none select-none" role="img" aria-label="Pemerintah">
-          🏛
-        </span>
-      );
-    case 'water':
-      return (
-        <span className="text-base text-sky-400 leading-none select-none" role="img" aria-label="Air">
-          💧
-        </span>
-      );
-    case 'shield':
-      return (
-        <span className="text-base leading-none select-none" role="img" aria-label="Keamanan">
-          🛡️
-        </span>
-      );
-    case 'social':
-      return (
-        <span className="text-base leading-none select-none" role="img" aria-label="Bantuan Sosial">
-          🤝
-        </span>
-      );
-    default:
-      return (
-        <span className="text-base leading-none select-none" role="img" aria-label="Layanan">
-          🏢
-        </span>
-      );
-  }
-}
+export type { LayananItem };
 
 export default function LayananTable() {
-  const [selectedCategory, setSelectedCategory] = useState<string>('Ranking Terbaik');
+  const [selectedKategori, setSelectedKategori] = useState<string>('Semua Kategori');
+  const [selectedOpd, setSelectedOpd] = useState<string>('Semua OPD');
+  const [selectedStatus, setSelectedStatus] = useState<string>('Semua Status');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [selectedDetail, setSelectedDetail] = useState<LayananItem | null>(null);
+
   const itemsPerPage = 8;
-  const totalCount = 248; // Total terverifikasi sesuai referensi
+
+  // Daftar opsi filter unik
+  const opdList = useMemo(() => {
+    const setOpd = new Set<string>();
+    INITIAL_DATA.forEach((item) => {
+      if (item.opd_pengelola) setOpd.add(item.opd_pengelola);
+    });
+    return ['Semua OPD', ...Array.from(setOpd).sort()];
+  }, []);
+
+  const kategoriList = [
+    'Semua Kategori',
+    'RAL.01 Layanan Publik',
+    'RAL.02 Layanan Administrasi Pemerintahan',
+  ];
+
+  const statusList = ['Semua Status', 'Aktif', 'Tidak Aktif',];
 
   // Filter logic
   const filteredData = useMemo(() => {
     return INITIAL_DATA.filter((item) => {
-      // Category filter
-      const matchesCategory =
-        selectedCategory === 'Ranking Terbaik' ||
-        item.filterKategori === selectedCategory ||
-        item.kategori.toLowerCase().includes(selectedCategory.toLowerCase());
+      // Filter Kategori
+      const matchesKategori =
+        selectedKategori === 'Semua Kategori' ||
+        item.kategori_layanan.toLowerCase().includes(selectedKategori.toLowerCase());
 
-      // Search filter
+      // Filter OPD
+      const matchesOpd =
+        selectedOpd === 'Semua OPD' ||
+        item.opd_pengelola.toLowerCase() === selectedOpd.toLowerCase();
+
+      // Filter Status
+      const matchesStatus =
+        selectedStatus === 'Semua Status' ||
+        item.status_operasional.toLowerCase() === selectedStatus.toLowerCase();
+
+      // Filter Search
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
         !q ||
-        item.nama.toLowerCase().includes(q) ||
-        item.code.toLowerCase().includes(q) ||
-        item.verificationId.toLowerCase().includes(q) ||
-        item.wilayah.toLowerCase().includes(q) ||
-        item.kategori.toLowerCase().includes(q);
+        item.nama_layanan.toLowerCase().includes(q) ||
+        item.opd_pengelola.toLowerCase().includes(q) ||
+        item.kategori_layanan.toLowerCase().includes(q) ||
+        item.platform.toLowerCase().includes(q) ||
+        item.pengguna.toLowerCase().includes(q) ||
+        (item.fungsi && item.fungsi.toLowerCase().includes(q)) ||
+        (item.url && item.url.toLowerCase().includes(q));
 
-      return matchesCategory && matchesSearch;
+      return matchesKategori && matchesOpd && matchesStatus && matchesSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [selectedKategori, selectedOpd, selectedStatus, searchQuery]);
 
-  // Pagination data slice
+  // Perhitungan pagination dinamis
+  const totalCount = filteredData.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / itemsPerPage));
+
+  // Penyesuaian currentPage jika melebihi totalPages akibat filter
+  const validCurrentPage = Math.min(currentPage, totalPages);
+
+  // Potongan data yang ditampilkan
   const displayedItems = useMemo(() => {
-    if (selectedCategory === 'Ranking Terbaik' && !searchQuery) {
-      if (currentPage === 1) return INITIAL_DATA.slice(0, 8);
-      if (currentPage === 2) return INITIAL_DATA.slice(8, 16);
-      if (currentPage === 3) return INITIAL_DATA.slice(16, 24);
-      if (currentPage === 25) return INITIAL_DATA.slice(24, 32);
-      // Fallback for intermediate pages
-      return INITIAL_DATA.slice(0, 8);
-    }
-    const startIndex = (currentPage - 1) * itemsPerPage;
+    const startIndex = (validCurrentPage - 1) * itemsPerPage;
     return filteredData.slice(startIndex, startIndex + itemsPerPage);
-  }, [selectedCategory, searchQuery, currentPage, filteredData]);
+  }, [filteredData, validCurrentPage, itemsPerPage]);
 
-  const startIndex = (currentPage - 1) * itemsPerPage + 1;
-  const endIndex = Math.min(startIndex + displayedItems.length - 1, totalCount);
+  const startIndex = totalCount > 0 ? (validCurrentPage - 1) * itemsPerPage + 1 : 0;
+  const endIndex = Math.min((validCurrentPage - 1) * itemsPerPage + displayedItems.length, totalCount);
 
-  // Handle CSV export
+  // Generate dynamic pagination range with windowing
+  const getPaginationItems = () => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+
+    const delta = 2; // 2 halaman di sebelah kiri & kanan halaman aktif
+    const left = Math.max(2, validCurrentPage - delta);
+    const right = Math.min(totalPages - 1, validCurrentPage + delta);
+
+    const items: (number | string)[] = [1];
+
+    if (left > 2) {
+      items.push('...');
+    }
+
+    for (let i = left; i <= right; i++) {
+      items.push(i);
+    }
+
+    if (right < totalPages - 1) {
+      items.push('...');
+    }
+
+    items.push(totalPages);
+    return items;
+  };
+
+  // Unduh CSV
   const handleDownloadCSV = () => {
-    const headers = ['Peringkat', 'Kode', 'Nama Layanan', 'ID Verifikasi', 'Kategori', 'Wilayah', 'Status Operasional'];
-    const rows = filteredData.map((item) => [
-      item.rank,
-      `"${item.code}"`,
-      `"${item.nama}"`,
-      `"${item.verificationId}"`,
-      `"${item.kategori}"`,
-      `"${item.wilayah}"`,
-      `"${item.status === 'aktif' ? 'Aktif' : 'Tidak Aktif'}"`,
+    const headers = [
+      'No',
+      'ID Layanan',
+      'Nama Layanan',
+      'OPD Pengelola',
+      'Kategori Layanan',
+      'Platform',
+      'Pengguna',
+      'Status Operasional',
+      'URL',
+      'Fungsi',
+    ];
+    const rows = filteredData.map((item, idx) => [
+      idx + 1,
+      item.id_layanan,
+      `"${item.nama_layanan.replace(/"/g, '""')}"`,
+      `"${item.opd_pengelola.replace(/"/g, '""')}"`,
+      `"${item.kategori_layanan.replace(/"/g, '""')}"`,
+      `"${item.platform.replace(/"/g, '""')}"`,
+      `"${item.pengguna.replace(/"/g, '""')}"`,
+      `"${item.status_operasional.replace(/"/g, '""')}"`,
+      `"${(item.url || '').replace(/"/g, '""')}"`,
+      `"${(item.fungsi || '').replace(/"/g, '""')}"`,
     ]);
     const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `rekap_layanan_${selectedCategory.toLowerCase().replace(/\s+/g, '_')}.csv`;
+    link.download = `data_layanan_egov_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
 
+  // Helper render Platform Badge & Icon
+  const renderPlatformBadge = (platform: string) => {
+    const p = platform.toLowerCase();
+    if (p.includes('web')) {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">
+          <svg className="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3.6 9h16.8M3.6 15h16.8" />
+          </svg>
+          Web Based
+        </span>
+      );
+    }
+    if (p.includes('mobile')) {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-purple-50 text-purple-700 border border-purple-100">
+          <svg className="w-3.5 h-3.5 text-purple-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          Mobile
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+        <svg className="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        Desktop
+      </span>
+    );
+  };
+
+  // Helper render Pengguna Badge & Icon
+  const renderPenggunaBadge = (pengguna: string) => {
+    if (!pengguna) return <span className="text-gray-400 text-xs italic">-</span>;
+
+    const isAsnOnly = pengguna === 'ASN';
+    const isMasyarakatOnly = pengguna === 'Masyarakat';
+
+    return (
+      <span
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${isAsnOnly
+            ? 'bg-amber-50 text-amber-800 border border-amber-200'
+            : isMasyarakatOnly
+              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+              : 'bg-indigo-50 text-indigo-800 border border-indigo-200'
+          }`}
+      >
+        <svg className="w-3 h-3 opacity-75 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+        {pengguna}
+      </span>
+    );
+  };
+
+  // Helper render Status Badge
+  const renderStatusBadge = (status: string) => {
+    const s = status.toLowerCase();
+    if (s === 'aktif') {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          Aktif
+        </span>
+      );
+    }
+
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+        <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+        Tidak Aktif
+      </span>
+    );
+  };
+
   return (
-    /* 3. Spacing & Container Table: Satu kontainer utama bertipe card */
-    <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4 text-left font-sans">
-      {/* 1. Filter Kategori (Pill Buttons) */}
+    <div className="bg-white rounded-xl border border-gray-200 p-5 md:p-6 shadow-sm space-y-4 text-left font-sans">
+      {/* Header & Judul */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+        <div>
+          <h2 className="text-lg md:text-xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
+            <span>Katalog Data Layanan E-Government</span>
+            <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 border border-blue-200">
+              {totalCount} Total Layanan
+            </span>
+          </h2>
+          <p className="text-xs md:text-sm text-gray-500 mt-0.5">
+            Daftar resmi seluruh aplikasi dan layanan SPBE Pemerintah Kota Banda Aceh
+          </p>
+        </div>
+
+
+      </div>
+
+      {/* Filter Kategori Tabs (Pill Buttons) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-wrap">
-        {CATEGORIES.map((cat) => {
-          const isActive = selectedCategory === cat;
+        {kategoriList.map((kat) => {
+          const isActive = selectedKategori === kat;
           return (
             <button
-              key={cat}
+              key={kat}
               onClick={() => {
-                setSelectedCategory(cat);
+                setSelectedKategori(kat);
                 setCurrentPage(1);
               }}
-              className={`px-5 py-2 rounded-full text-xs md:text-sm font-medium transition-all whitespace-nowrap cursor-pointer select-none ${
-                isActive
+              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer select-none ${isActive
                   ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 hover:text-gray-900'
-              }`}
+                  : 'bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100 hover:text-gray-950'
+                }`}
             >
-              {cat}
+              {kat}
             </button>
           );
         })}
       </div>
 
-      {/* 2. Perbaikan Overlap Search Bar: Jarak margin yang jelas dengan pill buttons */}
-      <div className="relative w-full my-2">
-        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
-            />
-          </svg>
+      {/* Baris Kontrol: Search Bar & Dropdown Filters */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-1">
+        {/* Search Bar (Kolom 6) */}
+        <div className="lg:col-span-6 relative">
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </div>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
+            placeholder="Cari nama layanan, OPD, fungsi, atau URL..."
+            className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-xs md:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-xs"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => {
+                setSearchQuery('');
+                setCurrentPage(1);
+              }}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 text-xs"
+            >
+              ✕
+            </button>
+          )}
         </div>
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => {
-            setSearchQuery(e.target.value);
-            setCurrentPage(1);
-          }}
-          placeholder="Cari nama Layanan"
-          className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs md:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-xs"
-        />
+
+        {/* Filter OPD Dropdown (Kolom 3) */}
+        <div className="lg:col-span-3">
+          <select
+            value={selectedOpd}
+            onChange={(e) => {
+              setSelectedOpd(e.target.value);
+              setCurrentPage(1);
+            }}
+            aria-label="Filter OPD Pengelola"
+            className="w-full py-2 px-3 bg-white border border-gray-200 rounded-lg text-xs md:text-sm text-gray-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-xs cursor-pointer"
+          >
+            {opdList.map((opd) => (
+              <option key={opd} value={opd}>
+                {opd}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Filter Status Operasional (Kolom 3) */}
+        <div className="lg:col-span-3">
+          <select
+            value={selectedStatus}
+            onChange={(e) => {
+              setSelectedStatus(e.target.value);
+              setCurrentPage(1);
+            }}
+            aria-label="Filter Status Operasional"
+            className="w-full py-2 px-3 bg-white border border-gray-200 rounded-lg text-xs md:text-sm text-gray-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-xs cursor-pointer"
+          >
+            {statusList.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      {/* 3. Struktur Tabel & Footer Data Terpadu */}
-      <div className="overflow-x-auto rounded-lg border border-gray-100">
-        <table className="w-full text-left border-collapse min-w-[700px]">
+      {/* Tabel Data Standar E-Government (Format Gambar 2) */}
+      <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-xs">
+        <table className="w-full text-left border-collapse min-w-[980px]">
           <thead>
-            <tr className="border-b border-gray-100 bg-gray-50/50">
-              <th className="py-3 px-4 text-xs font-bold text-gray-800 tracking-wider">
-                <div className="flex items-center gap-1.5">
-                  {/* Sort Arrow Icon ↕ */}
-                  <svg className="w-3.5 h-3.5 text-gray-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
-                    />
-                  </svg>
-                  PERINGKAT &amp; INSTANSI
-                </div>
-              </th>
-              <th className="py-3 px-4 text-xs font-bold text-gray-800 tracking-wider">
-                KATEGORI &amp; WILAYAH
-              </th>
-              <th className="py-3 px-4 text-xs font-bold text-gray-800 tracking-wider text-right pr-6">
-                STATUS OPERASIONAL
-              </th>
+            <tr className="border-b border-gray-200 bg-gray-50/80 text-gray-700 text-xs font-semibold uppercase tracking-wider">
+              <th className="py-3 px-3 w-12 text-center">No</th>
+              <th className="py-3 px-4 min-w-[200px]">Nama Layanan</th>
+              <th className="py-3 px-3 min-w-[130px]">OPD Pengelola</th>
+              <th className="py-3 px-3 min-w-[180px]">Kategori Layanan</th>
+              <th className="py-3 px-3 w-32">Platform</th>
+              <th className="py-3 px-3 w-32">Pengguna</th>
+              <th className="py-3 px-3 w-28 text-center">Status</th>
+              <th className="py-3 px-4 min-w-[200px]">URL &amp; Fungsi</th>
+              <th className="py-3 px-4 w-24 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-gray-100 text-xs text-gray-800">
             {displayedItems.length > 0 ? (
-              displayedItems.map((item) => (
-                <tr
-                  key={item.id}
-                  className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50/50 transition-colors"
-                >
-                  {/* Kolom 1: PERINGKAT & INSTANSI */}
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-3">
-                      {/* Checkmark icon for verified item */}
-                      {item.isVerified ? (
-                        <div className="w-5 h-5 rounded bg-emerald-600 flex items-center justify-center text-white shrink-0 shadow-xs">
-                          <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
-                            <path
-                              fillRule="evenodd"
-                              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
+              displayedItems.map((item, index) => {
+                const itemNumber = (validCurrentPage - 1) * itemsPerPage + index + 1;
+                return (
+                  <tr key={item.id_layanan} className="hover:bg-blue-50/30 transition-colors">
+                    {/* Kolom 1: No */}
+                    <td className="py-3.5 px-3 text-center font-medium text-gray-500">
+                      {itemNumber}
+                    </td>
+
+                    {/* Kolom 2: nama_layanan */}
+                    <td className="py-3.5 px-4">
+                      <div className="flex flex-col">
+                        <span className="font-semibold text-gray-900 text-sm leading-tight hover:text-blue-600 transition-colors">
+                          {item.nama_layanan}
+                        </span>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="text-[10px] text-gray-400 font-mono">
+                            ID: #{item.id_layanan}
+                          </span>
+                          {item.tahun_pembuatan && (
+                            <span className="text-[10px] text-gray-500 bg-gray-100 px-1.5 py-0.2 rounded">
+                              Tahun {item.tahun_pembuatan}
+                            </span>
+                          )}
+                          {item.sub_kategori && (
+                            <span className="text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded truncate max-w-[140px]">
+                              {item.sub_kategori}
+                            </span>
+                          )}
                         </div>
-                      ) : (
-                        <div className="w-5 shrink-0" />
-                      )}
-
-                      {/* Rank Badge #1 */}
-                      <span className="font-bold text-gray-900 text-sm w-7 shrink-0">
-                        #{item.rank}
-                      </span>
-
-                      {/* Code Pill (PHB, SMP1, dll) */}
-                      <span className="px-2 py-0.5 bg-slate-100 text-slate-600 text-xs font-semibold rounded shrink-0 tracking-wide">
-                        {item.code}
-                      </span>
-
-                      {/* Name & ID Verifikasi */}
-                      <div className="flex flex-col ml-1">
-                        <span className="font-bold text-gray-900 text-sm leading-tight">
-                          {item.nama}
-                        </span>
-                        <span className="text-xs text-gray-400 font-normal mt-0.5">
-                          ID Verifikasi: {item.verificationId}
-                        </span>
                       </div>
-                    </div>
-                  </td>
+                    </td>
 
-                  {/* Kolom 2: KATEGORI & WILAYAH */}
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-2 text-xs font-medium text-gray-700">
-                      <CategoryIcon type={item.iconType} />
-                      <span>
-                        {item.kategori} - {item.wilayah}
+                    {/* Kolom 3: opd_pengelola */}
+                    <td className="py-3.5 px-3">
+                      <span className="font-semibold text-gray-800 bg-gray-100/80 px-2 py-1 rounded text-xs border border-gray-200/60 inline-block">
+                        {item.opd_pengelola}
                       </span>
-                    </div>
-                  </td>
+                    </td>
 
-                  {/* Kolom 3: STATUS OPERASIONAL */}
-                  <td className="py-3 px-4 text-right pr-6">
-                    <div className="flex justify-end">
-                      {item.status === 'aktif' ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#e6f9f0] text-[#059669] border border-[#a7f3d0]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#10b981]" />
-                          Aktif
+                    {/* Kolom 4: kategori_layanan */}
+                    <td className="py-3.5 px-3">
+                      <div className="flex flex-col">
+                        <span
+                          className={`font-medium ${item.kategori_layanan.startsWith('RAL.01')
+                              ? 'text-emerald-700'
+                              : 'text-sky-700'
+                            }`}
+                        >
+                          {item.kategori_layanan}
                         </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#fef2f2] text-[#e11d48] border border-[#fecdd3]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#f43f5e]" />
-                          Tidak Aktif
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))
+                        {item.jenis_konten && (
+                          <span className="text-[11px] text-gray-400 mt-0.5">
+                            Konten: {item.jenis_konten}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* Kolom 5: platform */}
+                    <td className="py-3.5 px-3">{renderPlatformBadge(item.platform)}</td>
+
+                    {/* Kolom 6: pengguna */}
+                    <td className="py-3.5 px-3">{renderPenggunaBadge(item.pengguna)}</td>
+
+                    {/* Kolom 7: status_operasional */}
+                    <td className="py-3.5 px-3 text-center">
+                      {renderStatusBadge(item.status_operasional)}
+                    </td>
+
+                    {/* Kolom 8: url & fungsi */}
+                    <td className="py-3.5 px-4">
+                      <div className="flex flex-col space-y-1">
+                        {item.url ? (
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 hover:underline font-medium truncate max-w-[220px]"
+                            title={item.url}
+                          >
+                            <svg className="w-3.5 h-3.5 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                            <span className="truncate">{item.url.replace(/^https?:\/\//, '')}</span>
+                          </a>
+                        ) : (
+                          <span className="text-gray-400 italic text-[11px]">- Tautan tidak tersedia -</span>
+                        )}
+                        {item.fungsi && (
+                          <p className="text-[11px] text-gray-500 line-clamp-2" title={item.fungsi}>
+                            {item.fungsi}
+                          </p>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* Kolom 9: Tombol Aksi Detail */}
+                    <td className="py-3.5 px-4 text-center">
+                      <button
+                        onClick={() => setSelectedDetail(item)}
+                        className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition shadow-xs cursor-pointer"
+                      >
+                        Detail
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
             ) : (
               <tr>
-                <td colSpan={3} className="py-12 text-center text-gray-400 text-sm">
-                  Tidak ada layanan yang ditemukan untuk pencarian "{searchQuery}".
+                <td colSpan={9} className="py-12 text-center text-gray-400 text-sm">
+                  Tidak ada layanan publik yang sesuai dengan filter atau kata kunci pencarian.
                 </td>
               </tr>
             )}
           </tbody>
         </table>
-
-        {/* Footer Data di dalam batas tabel */}
-        <div className="border-t border-gray-100 py-3 px-4 flex flex-wrap items-center justify-between gap-4 text-xs text-gray-500 bg-white">
-          <div className="flex items-center gap-1.5 text-gray-500">
-            {/* Clock Icon */}
-            <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-            <span>Data diperbarui access real time berdasarkan 4.192 formulir audit warga terverifikasi.</span>
-          </div>
-
-          <button
-            onClick={handleDownloadCSV}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 hover:text-blue-600 transition-colors cursor-pointer"
-          >
-            {/* Download Icon */}
-            <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-              />
-            </svg>
-            Unduh Rekap CSV
-          </button>
-        </div>
       </div>
 
-      {/* 2. & 3. Paginasi: Termasuk di dalam card, nomor aktif teal/emerald gelap dan teks putih sangat jelas */}
+      {/* Bagian Paginasi Dinamis */}
       <div className="pt-2 flex flex-wrap items-center justify-between gap-4 text-xs md:text-sm text-gray-600">
         <div>
-          Menampilkan <span className="font-semibold text-gray-900">{displayedItems.length > 0 ? startIndex : 0}</span> sampai{' '}
+          Menampilkan <span className="font-semibold text-gray-900">{startIndex}</span> sampai{' '}
           <span className="font-semibold text-gray-900">{endIndex}</span> dari{' '}
           <span className="font-semibold text-gray-900">{totalCount}</span> layanan publik terverifikasi
         </div>
@@ -779,69 +483,137 @@ export default function LayananTable() {
         <div className="flex items-center gap-1 md:gap-1.5">
           <button
             onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-            disabled={currentPage === 1}
+            disabled={validCurrentPage === 1}
             className="text-xs text-gray-600 hover:text-blue-600 px-2 py-1 disabled:opacity-30 disabled:hover:text-gray-600 cursor-pointer disabled:cursor-not-allowed font-medium select-none"
           >
             &lt; Sebelumnya
           </button>
 
-          {[1, 2, 3].map((page) => {
-            const isActive = currentPage === page;
+          {getPaginationItems().map((item, index) => {
+            if (item === '...') {
+              return (
+                <span
+                  key={`ellipsis-${index}`}
+                  className="w-7 h-7 flex items-center justify-center text-gray-400 text-xs select-none"
+                >
+                  ...
+                </span>
+              );
+            }
+
+            const pageNum = Number(item);
+            const isActive = validCurrentPage === pageNum;
+
             return (
               <button
-                key={page}
-                onClick={() => setCurrentPage(page)}
-                className={`w-7 h-7 flex items-center justify-center rounded text-xs transition-all cursor-pointer select-none ${
-                  isActive
-                    ? 'bg-emerald-800 text-white font-bold shadow-xs'
+                key={pageNum}
+                onClick={() => setCurrentPage(pageNum)}
+                className={`w-7 h-7 flex items-center justify-center rounded text-xs transition-all cursor-pointer select-none ${isActive
+                    ? 'bg-blue-600 text-white font-bold shadow-xs'
                     : 'text-gray-700 hover:bg-gray-100 font-medium'
-                }`}
-                style={
-                  isActive
-                    ? {
-                        backgroundColor: '#065f46',
-                        color: '#ffffff',
-                        fontWeight: '700',
-                      }
-                    : undefined
-                }
+                  }`}
               >
-                {page}
+                {pageNum}
               </button>
             );
           })}
 
-          <span className="text-gray-400 text-xs px-1 select-none">...</span>
-
           <button
-            onClick={() => setCurrentPage(25)}
-            className={`w-7 h-7 flex items-center justify-center rounded text-xs transition-all cursor-pointer select-none ${
-              currentPage === 25
-                ? 'bg-emerald-800 text-white font-bold shadow-xs'
-                : 'text-gray-700 hover:bg-gray-100 font-medium'
-            }`}
-            style={
-              currentPage === 25
-                ? {
-                    backgroundColor: '#065f46',
-                    color: '#ffffff',
-                    fontWeight: '700',
-                  }
-                : undefined
-            }
-          >
-            25
-          </button>
-
-          <button
-            onClick={() => setCurrentPage((p) => Math.min(p + 1, 25))}
-            disabled={currentPage === 25}
+            onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+            disabled={validCurrentPage === totalPages}
             className="text-xs text-gray-600 hover:text-blue-600 px-2 py-1 disabled:opacity-30 disabled:hover:text-gray-600 cursor-pointer disabled:cursor-not-allowed font-medium select-none"
           >
             Selanjutnya &gt;
           </button>
         </div>
       </div>
+
+      {/* Modal Popup Detail Layanan */}
+      {selectedDetail && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-xl shadow-xl border border-gray-200 max-w-lg w-full p-6 text-left space-y-4 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-start justify-between border-b border-gray-100 pb-3">
+              <div>
+                <span className="text-xs font-semibold text-blue-600 uppercase tracking-wide">
+                  Detail Layanan #{selectedDetail.id_layanan}
+                </span>
+                <h3 className="text-lg font-bold text-gray-900 mt-0.5">
+                  {selectedDetail.nama_layanan}
+                </h3>
+              </div>
+              <button
+                onClick={() => setSelectedDetail(null)}
+                className="text-gray-400 hover:text-gray-700 p-1 rounded-lg hover:bg-gray-100 transition cursor-pointer"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                <span className="text-gray-500 block mb-0.5">OPD Pengelola</span>
+                <span className="font-semibold text-gray-900">{selectedDetail.opd_pengelola}</span>
+              </div>
+              <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                <span className="text-gray-500 block mb-0.5">Status Operasional</span>
+                <div>{renderStatusBadge(selectedDetail.status_operasional)}</div>
+              </div>
+              <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                <span className="text-gray-500 block mb-0.5">Platform</span>
+                <div>{renderPlatformBadge(selectedDetail.platform)}</div>
+              </div>
+              <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                <span className="text-gray-500 block mb-0.5">Sasaran Pengguna</span>
+                <div>{renderPenggunaBadge(selectedDetail.pengguna)}</div>
+              </div>
+              <div className="col-span-2 bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                <span className="text-gray-500 block mb-0.5">Kategori SPBE</span>
+                <span className="font-medium text-gray-900">{selectedDetail.kategori_layanan}</span>
+                {selectedDetail.sub_kategori && (
+                  <span className="text-gray-500 text-[11px] block mt-0.5">
+                    Sub Kategori: {selectedDetail.sub_kategori}
+                  </span>
+                )}
+              </div>
+              <div className="col-span-2 bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                <span className="text-gray-500 block mb-0.5">URL Aplikasi</span>
+                {selectedDetail.url ? (
+                  <a
+                    href={selectedDetail.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:underline break-all font-medium inline-flex items-center gap-1"
+                  >
+                    {selectedDetail.url}
+                    <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                ) : (
+                  <span className="text-gray-400 italic">Tidak ada URL web</span>
+                )}
+              </div>
+              {selectedDetail.fungsi && (
+                <div className="col-span-2 bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                  <span className="text-gray-500 block mb-0.5">Fungsi Layanan</span>
+                  <p className="text-gray-800 leading-relaxed">{selectedDetail.fungsi}</p>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <button
+                onClick={() => setSelectedDetail(null)}
+                className="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg text-xs font-semibold hover:bg-gray-300 transition cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

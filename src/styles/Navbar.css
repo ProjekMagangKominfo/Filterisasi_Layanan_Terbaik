@@ -1,17 +1,24 @@
-/* ========== HEADER ========== */
+/* ========== HEADER (STICKY DESKTOP & MOBILE) ========== */
 .dashboard-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-sizing: border-box;
+  background-color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 28px;
+  padding: 16px 0 14px 0;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #9a9a9a;
   flex-wrap: wrap;
 }
 
 .logo-area {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -40,16 +47,17 @@
   font-weight: 600;
   color: #000;
   letter-spacing: 0.1em;
-  line-height: 0.4;
+  line-height: 1.15;
 }
 
 .logo-subtitle {
-  font-size: 9px;
+  font-size: 10px;
   color: #000;
   font-weight: 500;
+  line-height: 1.2;
 }
 
-/* Nav Tabs */
+/* Nav Tabs (Desktop) */
 .nav-tabs {
   display: flex;
   align-items: center;
@@ -60,7 +68,8 @@
 
 .nav-tab {
   background: transparent;
-  padding: 0 16px;
+  border: none;
+  padding: 6px 16px;
   font-size: 12px;
   font-weight: 500;
   color: #858585;
@@ -76,54 +85,88 @@
 .nav-tab.active {
   color: #4a4a4a;
   text-decoration: underline #4e91f9;
-  text-decoration-line: 1px;
   text-underline-offset: 4px;
   text-decoration-thickness: 2px;
 }
 
-/* Export Button */
-.btn-export {
-  display: inline-flex;
+/* Hamburger Button (Sembunyi di Desktop) */
+.hamburger-btn {
+  display: none;
   align-items: center;
-  gap: 8px;
-  background: #fff;
-  border: 1.5px solid #4e91f9;
-  color: #4e91f9;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 9px 18px;
-  border-radius: 5px;
+  justify-content: center;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: #1e293b;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
-  white-space: nowrap;
-  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.btn-export:hover {
-  background: #4e91f9;
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(13, 87, 148, 0.25);
+.hamburger-btn:hover {
+  background: #f8fafc;
+  border-color: #4e91f9;
+  color: #4e91f9;
 }
 
-.btn-export svg {
-  flex-shrink: 0;
-}
-
+/* ========== RESPONSIVE MOBILE ========== */
 @media (max-width: 768px) {
   .dashboard-header {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 18px 0 12px 0;
+    border-bottom: 1px solid #9a9a9a;
   }
 
+  .logo-area {
+    order: 1;
+  }
+
+  .hamburger-btn {
+    order: 2;
+    display: flex;
+  }
+
+  /* Sembunyikan 4 tab saat menu hamburger tertutup */
   .nav-tabs {
+    display: none;
+    order: 3;
+    flex-basis: 100%;
     width: 100%;
-    overflow-x: auto;
+    flex-direction: column;
+    align-items: stretch;
     justify-content: flex-start;
-    padding-bottom: 4px;
+    gap: 4px;
+    padding-top: 8px;
+    margin-top: 4px;
+    border-top: 1px solid #f1f5f9;
   }
 
-  .btn-export {
+  /* Munculkan 4 tab ke bawah saat hamburger diklik */
+  .nav-tabs.open {
+    display: flex;
+  }
+
+  .nav-tab {
     width: 100%;
-    justify-content: center;
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-radius: 6px;
+  }
+
+  .nav-tab:hover {
+    background-color: #f8fafc;
+    color: #4e91f9;
+  }
+
+  .nav-tab.active {
+    background-color: #eff6ff;
+    color: #4e91f9;
+    font-weight: 600;
+    text-decoration: none;
   }
 }
