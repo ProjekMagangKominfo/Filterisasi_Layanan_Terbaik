@@ -36,7 +36,7 @@ const Navbar = ({
           className={`nav-tab ${activeTab === "saran" ? "active" : ""}`}
           onClick={() => setActiveTab("saran")}
         >
-          Saran & Antisipasi
+          Rekapitulasi Layanan
         </button>
         <button
           className={`nav-tab ${activeTab === "analisis" ? "active" : ""}`}
